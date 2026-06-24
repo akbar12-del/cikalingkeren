@@ -66,6 +66,27 @@ class LaporanController extends Controller
             }
         ], DB::raw('(transaction_items.unit_price - products.buy_price) * transaction_items.quantity'))->get();
 
+        // QUERY 4 — detailed transactions list
+        $transaksiDetail = Transaction::with(['kasir', 'items.product'])
+            ->whereBetween('transaction_date', [$start, $end])
+            ->orderBy('transaction_date', 'desc')
+            ->get();
+
+        foreach ($transaksiDetail as $trx) {
+            $originalTotal = 0;
+            $totalHpp = 0;
+            foreach ($trx->items as $item) {
+                $originalTotal += $item->quantity * $item->unit_price;
+                $totalHpp += $item->quantity * (optional($item->product)->buy_price ?? 0);
+            }
+            $trx->original_total = $originalTotal;
+            $trx->discount = max(0, $originalTotal - $trx->total_amount);
+            $trx->total_hpp = $totalHpp;
+            $trx->profit = $trx->total_amount - $totalHpp;
+            $trx->margin = $trx->total_amount > 0 ? round(($trx->profit / $trx->total_amount) * 100, 1) : 0;
+            $trx->total_qty = $trx->items->sum('quantity');
+        }
+
         return compact(
             'harian', 
             'totalOmset', 
@@ -74,7 +95,8 @@ class LaporanController extends Controller
             'avgMargin', 
             'prevOmset', 
             'omsetChange', 
-            'profitKategori'
+            'profitKategori',
+            'transaksiDetail'
         );
     }
 
