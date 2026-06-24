@@ -227,5 +227,133 @@
 
     </div>
 
+    <!-- Rincian Transaksi Detail -->
+    <div class="card bg-white mt-6">
+        <div class="mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Rincian Transaksi Detail</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Daftar lengkap transaksi, HPP, profit, dan margin per transaksi</p>
+            </div>
+        </div>
+
+        @if($transaksiDetail->count() > 0)
+            <div class="overflow-x-auto">
+                <table class="table-base">
+                    <thead>
+                        <tr>
+                            <th>No. Transaksi</th>
+                            <th>Tanggal & Waktu</th>
+                            <th>Kasir</th>
+                            <th>Detail Item</th>
+                            <th class="text-center">Pembayaran</th>
+                            <th class="text-center">Tipe / Diskon</th>
+                            <th class="text-right">Omset</th>
+                            <th class="text-right">HPP</th>
+                            <th class="text-right">Profit</th>
+                            <th class="text-center">Margin</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($transaksiDetail as $trx)
+                            <tr>
+                                <td class="font-mono text-sm text-slate-500 font-semibold">
+                                    #TRX{{ $trx->transaction_id }}
+                                </td>
+                                <td class="text-sm text-slate-600">
+                                    {{ $trx->transaction_date->translatedFormat('d M Y H:i') }}
+                                </td>
+                                <td class="font-medium text-slate-700">
+                                    {{ $trx->kasir->username }}
+                                </td>
+                                <td class="text-xs text-slate-600 max-w-[280px]">
+                                    <div class="space-y-1">
+                                        @foreach($trx->items as $item)
+                                            <div class="flex justify-between gap-2 border-b border-slate-100/50 pb-0.5 last:border-0 last:pb-0">
+                                                <span class="font-medium text-slate-800">{{ optional($item->product)->product_name ?? 'Produk Terhapus' }}</span>
+                                                <span class="text-slate-500 text-[10px] shrink-0 font-mono">({{ $item->quantity }}x @ Rp{{ number_format($item->unit_price, 0, ',', '.') }})</span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    @if($trx->pembayaran === 'cashless')
+                                        <span class="badge-blue">Cashless</span>
+                                    @else
+                                        <span class="badge-gray">Cash</span>
+                                    @endif
+                                </td>
+                                <td class="text-center text-xs">
+                                    @if($trx->is_special_price)
+                                        <span class="badge-yellow">Spesial</span>
+                                    @else
+                                        <span class="badge-gray">Biasa</span>
+                                    @endif
+                                    @if($trx->discount > 0)
+                                        <div class="text-[10px] text-red-500 font-semibold mt-1">Potongan: Rp {{ number_format($trx->discount, 0, ',', '.') }}</div>
+                                    @endif
+                                </td>
+                                <td class="text-right font-semibold text-slate-900">
+                                    Rp {{ number_format($trx->total_amount, 0, ',', '.') }}
+                                </td>
+                                <td class="text-right text-slate-500">
+                                    Rp {{ number_format($trx->total_hpp, 0, ',', '.') }}
+                                </td>
+                                <td class="text-right font-semibold {{ $trx->profit >= 0 ? 'text-green-600' : 'text-red-600' }}">
+                                    Rp {{ number_format($trx->profit, 0, ',', '.') }}
+                                </td>
+                                <td class="text-center font-medium {{ $trx->margin >= 20 ? 'text-green-600' : ($trx->margin >= 10 ? 'text-amber-600' : 'text-red-500') }}">
+                                    {{ $trx->margin }}%
+                                </td>
+                                <td class="text-center">
+                                    <a href="{{ route('transaksi.nota', $trx->transaction_id) }}" target="_blank" class="text-xs font-semibold text-green-600 hover:text-green-800 inline-flex items-center gap-1">
+                                        <span>Nota</span>
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"></path>
+                                        </svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot class="bg-slate-100 font-bold border-t-2 border-slate-200">
+                        <tr>
+                            <td colspan="3" class="text-slate-900">TOTAL</td>
+                            <td class="text-xs text-slate-600">
+                                {{ $transaksiDetail->sum('total_qty') }} item terjual
+                            </td>
+                            <td colspan="2"></td>
+                            <td class="text-right text-slate-900">
+                                Rp {{ number_format($transaksiDetail->sum('total_amount'), 0, ',', '.') }}
+                            </td>
+                            <td class="text-right text-slate-500">
+                                Rp {{ number_format($transaksiDetail->sum('total_hpp'), 0, ',', '.') }}
+                            </td>
+                            <td class="text-right text-green-700">
+                                Rp {{ number_format($transaksiDetail->sum('profit'), 0, ',', '.') }}
+                            </td>
+                            <td class="text-center text-slate-900">
+                                @php
+                                    $sumOmset = $transaksiDetail->sum('total_amount');
+                                    $sumProfit = $transaksiDetail->sum('profit');
+                                    $avgTrxMargin = $sumOmset > 0 ? round(($sumProfit / $sumOmset) * 100, 1) : 0;
+                                @endphp
+                                {{ $avgTrxMargin }}%
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        @else
+            <div class="flex-1 flex flex-col items-center justify-center py-16 text-center">
+                <svg class="w-16 h-16 text-slate-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"></path>
+                </svg>
+                <span class="text-slate-400 text-sm font-semibold">Belum ada transaksi pada periode ini</span>
+            </div>
+        @endif
+    </div>
+
 </div>
 @endsection

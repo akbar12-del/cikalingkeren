@@ -206,6 +206,67 @@
         </tbody>
     </table>
 
+    <!-- Section "Daftar Transaksi Detail" -->
+    <div class="section-title" style="page-break-before: auto;">Daftar Transaksi Detail</div>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 10%;">No. Trx</th>
+                <th style="width: 15%;">Waktu</th>
+                <th style="width: 10%;">Kasir</th>
+                <th style="width: 25%;">Item Belanja</th>
+                <th style="width: 10%;">Metode</th>
+                <th style="width: 10%;" class="text-right">Omset</th>
+                <th style="width: 10%;" class="text-right">HPP</th>
+                <th style="width: 10%;" class="text-right">Profit</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($transaksiDetail as $trx)
+                <tr>
+                    <td style="font-family: monospace;">#TRX{{ $trx->transaction_id }}</td>
+                    <td>{{ $trx->transaction_date->translatedFormat('d M Y H:i') }}</td>
+                    <td>{{ $trx->kasir->username }}</td>
+                    <td>
+                        @foreach($trx->items as $item)
+                            <div style="font-size: 8px; line-height: 1.1; border-bottom: 1px dotted #e2e8f0; padding-bottom: 2px; margin-bottom: 2px;">
+                                {{ optional($item->product)->product_name ?? 'Produk Terhapus' }} ({{ $item->quantity }}x)
+                            </div>
+                        @endforeach
+                    </td>
+                    <td>
+                        @if($trx->pembayaran === 'cashless')
+                            <span>Cashless</span>
+                        @else
+                            <span>Cash</span>
+                        @endif
+                    </td>
+                    <td class="text-right">Rp {{ number_format($trx->total_amount, 0, ',', '.') }}</td>
+                    <td class="text-right" style="color: #64748b;">Rp {{ number_format($trx->total_hpp, 0, ',', '.') }}</td>
+                    <td class="text-right green">Rp {{ number_format($trx->profit, 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="8" class="text-center" style="color: #64748b; padding: 20px 0;">
+                        Belum ada transaksi pada periode ini
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+        @if($transaksiDetail->count() > 0)
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="3">TOTAL</td>
+                    <td>{{ $transaksiDetail->sum('total_qty') }} item</td>
+                    <td></td>
+                    <td class="text-right">Rp {{ number_format($transaksiDetail->sum('total_amount'), 0, ',', '.') }}</td>
+                    <td class="text-right" style="color: #64748b;">Rp {{ number_format($transaksiDetail->sum('total_hpp'), 0, ',', '.') }}</td>
+                    <td class="text-right green">Rp {{ number_format($transaksiDetail->sum('profit'), 0, ',', '.') }}</td>
+                </tr>
+            </tfoot>
+        @endif
+    </table>
+
     <!-- Footer -->
     <div class="footer">
         <div>Dicetak pada {{ $printedAt }} oleh {{ $printedBy }}</div>
