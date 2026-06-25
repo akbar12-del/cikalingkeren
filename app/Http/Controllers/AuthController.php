@@ -42,7 +42,7 @@ class AuthController extends Controller
         Auth::login($user);
         session(['last_activity' => time()]);
 
-        if ($user->role !== 'pemilik') {
+        if ($user->role !== 'pemilik' && $user->role !== 'admin') {
             \App\Models\Attendance::create([
                 'user_id' => $user->user_id,
                 'login_at' => now(),
@@ -76,6 +76,7 @@ class AuthController extends Controller
     {
         switch ($user->role) {
             case 'pemilik':
+            case 'admin':
                 return redirect('/dashboard');
             case 'kasir':
                 return redirect('/transaksi');

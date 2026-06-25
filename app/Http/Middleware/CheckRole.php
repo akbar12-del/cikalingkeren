@@ -18,7 +18,12 @@ class CheckRole
             return redirect('/login');
         }
 
-        if (!in_array(Auth::user()->role, $roles)) {
+        $allowedRoles = $roles;
+        if (in_array('pemilik', $allowedRoles) && !in_array('admin', $allowedRoles)) {
+            $allowedRoles[] = 'admin';
+        }
+
+        if (!in_array(Auth::user()->role, $allowedRoles)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

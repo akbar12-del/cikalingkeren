@@ -111,6 +111,8 @@
                 @php $role = auth()->user()->role @endphp
                 @if($role === 'pemilik')
                     <span class="badge-green">Pemilik</span>
+                @elseif($role === 'admin')
+                    <span class="bg-blue-100 text-blue-700 rounded-full px-3 py-1 text-sm font-medium">Admin</span>
                 @elseif($role === 'kasir')
                     <span class="badge-yellow">Kasir</span>
                 @endif
@@ -119,7 +121,7 @@
 
         <!-- Navigation Section -->
         <nav :class="sidebarOpen ? 'p-4' : 'p-2'" class="flex-1 overflow-y-auto space-y-6 transition-all duration-300">
-            @if($role === 'pemilik')
+            @if($role === 'pemilik' || $role === 'admin')
                 <div>
                     <div x-show="sidebarOpen" class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-3">MENU UTAMA</div>
                     <div class="space-y-1">
@@ -197,6 +199,20 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503-3.485 2.197-1.099A2.25 2.25 0 0 0 21 10.682V4.912a2.249 2.249 0 0 0-2.835-2.148L15 3.75l-6-1.5-4.233 1.411A2.25 2.25 0 0 0 3 4.912v5.77c0 .866.497 1.66 1.282 2.052L9 15.75l6 1.5 5.233-1.744c.46-.154.767-.585.767-1.069V10.682Z"></path>
                             </svg>
                             <span x-show="sidebarOpen">Peta Rak</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <div x-show="sidebarOpen" class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-3">SISTEM</div>
+                    <div class="space-y-1">
+                        <a href="{{ route('backup.index') }}" title="Backup & Import"
+                           :class="sidebarOpen ? 'justify-start px-3' : 'justify-center px-0'"
+                           class="flex items-center gap-3 py-2.5 rounded-lg transition-all {{ request()->routeIs('backup.*') ? 'bg-green-50 text-green-700 font-medium' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+                            </svg>
+                            <span x-show="sidebarOpen">Backup & Import</span>
                         </a>
                     </div>
                 </div>

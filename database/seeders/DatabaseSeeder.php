@@ -90,6 +90,12 @@ class DatabaseSeeder extends Seeder
             'password_hash' => bcrypt('kasir123'),
         ]);
 
+        User::create([
+            'username' => 'admin',
+            'role' => 'admin',
+            'password_hash' => bcrypt('admin123'),
+        ]);
+
         // 4. Products
         Product::create([
             'product_name' => 'Semen Portland 50kg',

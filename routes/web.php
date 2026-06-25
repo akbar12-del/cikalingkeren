@@ -9,6 +9,7 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\RakController;
 use App\Http\Controllers\InputBarangController;
 use App\Http\Controllers\KaryawanController;
+use App\Http\Controllers\BackupController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -54,6 +55,15 @@ Route::middleware(['auth', 'role:pemilik'])
         Route::post('/stok/dismiss/{id}', [StokController::class, 'dismissAlert'])
             ->name('stok.dismiss');
         Route::resource('/karyawan', KaryawanController::class)->except(['show', 'edit', 'update']);
+        Route::post('/karyawan/{id}/change-password', [KaryawanController::class, 'changePassword'])
+            ->name('karyawan.change-password');
+
+        Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
+        Route::post('/backup/create', [BackupController::class, 'createBackup'])->name('backup.create');
+        Route::get('/backup/{id}/download', [BackupController::class, 'download'])->name('backup.download');
+        Route::post('/backup/restore-upload', [BackupController::class, 'restore'])->name('backup.restore');
+        Route::post('/backup/{id}/restore', [BackupController::class, 'restoreFromHistory'])->name('backup.restore-history');
+        Route::delete('/backup/{id}', [BackupController::class, 'destroy'])->name('backup.destroy');
     });
 
 Route::middleware(['auth', 'role:pemilik,kasir'])

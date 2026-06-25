@@ -15,9 +15,7 @@ class KaryawanController extends Controller
      */
     public function index(Request $request)
     {
-        $employees = User::where('role', '!=', 'pemilik')
-            ->orderBy('username')
-            ->get();
+        $employees = User::orderBy('username')->get();
 
         $attendances = Attendance::with('user')
             ->latest('login_at')
@@ -35,7 +33,7 @@ class KaryawanController extends Controller
         $request->validate([
             'username' => 'required|string|max:50|unique:users,username',
             'password' => 'required|string|min:4',
-            'role'     => 'required|in:kasir',
+            'role'     => 'required|in:kasir,admin',
         ]);
 
         $employee = User::create([
@@ -66,6 +64,11 @@ class KaryawanController extends Controller
                 ->with('error', 'Tidak dapat menghapus akun pemilik.');
         }
 
+        if ($employee->user_id === auth()->id()) {
+            return redirect()->route('karyawan.index')
+                ->with('error', 'Tidak dapat menghapus akun Anda sendiri.');
+        }
+
         $username = $employee->username;
         $role = $employee->role;
 
@@ -79,5 +82,28 @@ class KaryawanController extends Controller
 
         return redirect()->route('karyawan.index')
             ->with('success', 'Karyawan ' . $username . ' berhasil dihapus.');
+    }
+
+    /**
+     * Change the password of a user account.
+     */
+    public function changePassword(Request $request, $id)
+    {
+        $request->validate([
+            'new_password' => 'required|string|min:4',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->password_hash = Hash::make($request->new_password);
+        $user->save();
+
+        ActivityLog::create([
+            'user_id'       => auth()->id(),
+            'activity_type' => 'password_change',
+            'description'   => 'Mengubah password untuk pengguna: ' . $user->username,
+        ]);
+
+        return redirect()->route('karyawan.index')
+            ->with('success', 'Password untuk pengguna ' . $user->username . ' berhasil diperbarui.');
     }
 }

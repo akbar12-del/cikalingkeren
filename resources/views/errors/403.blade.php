@@ -19,7 +19,7 @@
             @php
                 $role = auth()->user()->role;
                 $homeRoute = match($role) {
-                    'pemilik' => route('dashboard'),
+                    'pemilik', 'admin' => route('dashboard'),
                     'kasir' => route('transaksi.index'),
                     default => route('login'),
                 };
