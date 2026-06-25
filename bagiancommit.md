@@ -95,6 +95,14 @@ Berikut adalah urutan langkah demi langkah penggabungan fitur ke branch utama, l
     git commit -m "style: dashboard metrics UI, financial detailed transaction table, PDF stylesheet, and employee lists"
     ```
 
+### 11. [BE & FE] Commit 11: Fitur Backup Excel & Peran Admin Baru
+*   **Tujuan**: Mengintegrasikan fitur pencadangan (backup) dan pemulihan (restore) database menggunakan file Excel, serta menambahkan peran Admin dengan hak akses setara Pemilik dan kemampuan mengubah password seluruh akun.
+*   **Git Code**:
+    ```bash
+    git add composer.json composer.lock app/Http/Controllers/BackupController.php app/Http/Controllers/KaryawanController.php app/Http/Middleware/CheckRole.php app/Http/Controllers/AuthController.php database/migrations/*_add_admin_role_to_users_table.php database/seeders/DatabaseSeeder.php routes/web.php resources/views/layouts/app.blade.php resources/views/backup/index.blade.php resources/views/karyawan/index.blade.php resources/views/rak/index.blade.php resources/views/errors/403.blade.php resources/views/errors/404.blade.php tests/Feature/ExampleTest.php
+    git commit -m "feat: database excel backup and admin role with password reset capabilities"
+    ```
+
 ---
 
 ## 📈 Rangkuman Keseimbangan Beban Kerja
@@ -104,6 +112,7 @@ Berikut adalah urutan langkah demi langkah penggabungan fitur ke branch utama, l
 | **Developer 1 (BE-1)** | 2 Commit | Keamanan, Autentikasi, Transaksi Database Inti | Tinggi (Konsistensi & Integritas Data) |
 | **Developer 2 (BE-2)** | 3 Commit | Bisnis Logic CRUD, Perhitungan Laporan, Algoritma Rak | Tinggi (Kalkulasi metrik & integrasi data) |
 | **Developer 3 (FE)** | 5 Commit | Layouting CSS, State dinamis Alpine.js, Interaktivitas Rak/Kasir | Tinggi (Visualisasi data & dynamic DOM) |
+| **Developer Tambahan (Backup & Admin)** | 1 Commit | Backup/Import Excel, Peran Admin, Reset Password | Tinggi (Manipulasi data I/O Excel & Keamanan Peran) |
 
 ---
 
